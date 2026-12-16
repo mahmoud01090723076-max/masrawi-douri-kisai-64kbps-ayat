@@ -14,7 +14,7 @@ N=int(sys.argv[1]); IDX=json.load(open('/tmp/dk_work/hafsidx.json'))
 A=IDX['ayah_starts']; PS=IDX['page_starts']; a=PS[N-1]
 f='plan_p%d.json'%N; p=json.load(open(f))
 ai=bisect.bisect_right(A,a)-1
-if A[ai]==a and p['units'][0]['start']>0:
+if A[ai]==a and 0 < p['units'][0]['start'] <= 1.5:
     print('patch first start %.2f -> 0.0'%p['units'][0]['start'])
     p['units'][0]['start']=0.0; json.dump(p,open(f,'w'),ensure_ascii=False,indent=1)
 PY

@@ -7,7 +7,10 @@ s=sum(man[u["key"]]["mp3_dur"] for u in units if u["key"] in man)
 tot=float(plan.get("total_dur") or 0)
 diff=(tot-s) if tot else 0
 msgs=[]
-if skip: msgs.append("BLOCKED_SKIP %s"%skip)
+if skip:
+    for u in units:
+        if u["key"] in skip:
+            msgs.append("BLOCKED_SKIP: surah %s ayah %s has no aligned words" % (u["key"][:3], u["key"][3:]))
 if abs(diff)>10: msgs.append("BLOCKED_SUM sum=%.2f page=%.2f diff=%+.2f"%(s,tot,diff))
 print((" ".join(msgs)+"  |  ") if msgs else "OK  |  " + "sum=%.2f page=%.2f diff=%+.2f"%(s,tot,diff))
 sys.exit(1 if msgs else 0)

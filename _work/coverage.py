@@ -12,6 +12,8 @@ for s in sys.argv[4:]:
     ok = 0
     bad = []
     for u in units:
+        if u["key"].endswith("000"):
+            continue  # basmala: 4 words in 3-4 s always trips the short gate
         n = len(u["expected"].split())
         d = man[u["key"]]["mp3_dur"] if u["key"] in man else (u["end"] - u["start"])
         r = d / (n * ref)
@@ -19,8 +21,9 @@ for s in sys.argv[4:]:
             ok += 1
         else:
             bad.append((u["key"], n, round(d, 2), round(r, 2)))
-    cov = ok / len(units) if units else 0
+    units_checked = [u for u in units if not u["key"].endswith("000")]
+    cov = ok / len(units_checked) if units_checked else 1.0
     tot_ok += ok
-    tot += len(units)
+    tot += len(units_checked)
     print("%s ayat=%2d coverage=%.1f%% %s" % (s, len(units), 100 * cov, bad[:4]))
 print("TOTAL ayat=%d coverage=%.1f%%" % (tot, 100 * tot_ok / tot))

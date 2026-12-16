@@ -9,7 +9,7 @@ for k in range(a, b):
     ai = bisect.bisect_right(A, k) - 1
     if k == A[ai]:
         su = bisect.bisect_right(S, A[ai])
-        ay = ai - bisect.bisect_right(A, S[su-1]) + 1
+        ay = ai - bisect.bisect_right(A, S[su-1]) + 2
         want.add('%03d%03d' % (su, ay))
 for s in range(len(S)):
     j = S[s]

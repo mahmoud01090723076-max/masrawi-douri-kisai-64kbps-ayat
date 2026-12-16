@@ -1,4 +1,4 @@
-"""snap3.py <plan.json> <page> -> snap2 rule + reject a silence that is a breath inside the phrase.
+"""snap3.py <plan.json> <page> -> pull a boundary back onto DIGITAL silence only (<= -100 dB).
 
 For each internal boundary: find the last 100 ms window <= -50 dB inside [s-2.5, s+0.05]
 (the snap2 rule, moves earlier only). Then reject that move when speech energy resumes
@@ -32,11 +32,11 @@ for k in range(1, len(us)):
         continue
     best = None
     t = s + 0.05 - 0.10
-    while t >= s - 2.5:
+    while t >= s - 2.0:
         if t < 0:
             break
         e = db(t, t + 0.10)
-        if e <= -50.0 and (best is None or t > best[1]):
+        if e <= -100.0 and (best is None or t > best[1]):
             best = (e, t)
         t -= 0.02
     if best is None:

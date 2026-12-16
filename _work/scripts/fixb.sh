@@ -17,7 +17,7 @@ m['files']=[f for f in m['files'] if f['key'] not in drop]
 json.dump(m,open(mf,'w'),ensure_ascii=False,indent=1)
 print('new',us[i-1]['key'],us[i-1]['end'],'|',K,us[i]['start'])
 PY
-SU=$(python3 -c "import json;print(' '.join(sorted({u['key'][:3] for u in json.load(open('plan_p$N.json'))['units']})))")
+SU=$(python3 -c "import json;print(','.join(sorted({u['key'][:3] for u in json.load(open('plan_p$N.json'))['units']})))")
 python3 -c "
 import json
 p=json.load(open('plan_p$N.json'))

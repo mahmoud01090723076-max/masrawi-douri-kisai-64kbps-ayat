@@ -170,6 +170,21 @@ def main():
             'page_offsets': {str(p): 0.0}, 'units': []}
     if os.path.exists(npth):
         plan['page_offsets'][str(p + 1)] = round(gdur, 6)
+    # gap fix: if a unit's first expected token is unmatched (e.g. a muqatta'at token the
+    # ASR split into letter names), place the boundary at the first transcript token after
+    # the previous unit's last aligned token instead of interpolating forward.
+    for k, i in enumerate(starts):
+        if k == 0:
+            continue
+        prev_idx = [mp[j] for j in range(i) if mp[j] is not None]
+        if not prev_idx:
+            continue
+        nxi = max(prev_idx) + 1
+        if nxi < len(dump['words']):
+            tg = dump['words'][nxi]['start']
+            ta = times[i]
+            if ta is None or 0.0 <= ta - tg <= 3.0:
+                times[i] = tg
     for k, i in enumerate(starts):
         st = round(max(0.0, times[i] - LEAD), 3)
         if k + 1 < len(starts):

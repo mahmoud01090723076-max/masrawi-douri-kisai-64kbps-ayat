@@ -1,7 +1,7 @@
 """snap2.py <plan.json> <page> -> pull each internal boundary BACK into the real silence.
 
 Rule: the boundary may only move EARLIER (never later), into the end of the last
-quiet 100 ms window (<= -50 dB) found in [s-2.5, s+0.05]. Moving later risks
+quiet 100 ms window (<= -50 dB) found in [s-MAXBACK, s+0.05]. Moving later risks
 cutting into the first word of the next ayah (whisper lags the token after a long
 madd, so the true silence sits before the transcript time).
 """
@@ -9,6 +9,8 @@ import json, subprocess, sys
 import numpy as np
 
 SR = 8000
+MAXBACK = 0.35   # never jump further back: a deeper "silence" may be a breath inside the ayah
+
 plan = json.load(open(sys.argv[1])); page = int(sys.argv[2])
 raw = subprocess.run(["ffmpeg", "-v", "error", "-i", "/downloads/dk/Page_%03d.mp3" % page,
                       "-ac", "1", "-ar", str(SR), "-f", "s16le", "-"],
@@ -31,7 +33,7 @@ for k in range(1, len(us)):
         continue
     best = None
     t = s + 0.05 - 0.10
-    while t >= s - 2.5:
+    while t >= s - MAXBACK:
         if t < 0:
             break
         e = db(t, t + 0.10)
@@ -43,6 +45,7 @@ for k in range(1, len(us)):
         us[k]["start"] = new
         us[k - 1]["end"] = new
         changed += 1
+        print("  moved %s %.2f -> %.2f (%.0f dB)" % (us[k]["key"], s, new, best[0]))
     elif best is None:
         print("  %s: no silence before %.2f - kept" % (us[k]["key"], s))
 for u in us:

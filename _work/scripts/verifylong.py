@@ -27,7 +27,7 @@ for key in sys.argv[2:]:
             f.writeframes(seg.tobytes())
         segs, _ = m.transcribe(w, language='ar', word_timestamps=True, beam_size=5,
                                vad_filter=False, condition_on_previous_text=False,
-                               initial_prompt=u['expected'])
+                               initial_prompt=' '.join(u['expected'].split()[:6]))
         got = [ww.word.strip() for s in segs for ww in (s.words or []) if ww.word.strip()]
         words += got
         t += WIN

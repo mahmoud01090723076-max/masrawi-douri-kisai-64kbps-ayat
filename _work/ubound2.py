@@ -27,11 +27,11 @@ for pg in args:
         st=u['start']+shift
         words=u['expected'].split()
         if len(words)<2: continue
-        before=''.join(w for s,e,w in ws if st-4.5<=s<st-0.35 and e<=st+2.5)
+        before=''.join(w for s,e,w in ws if st-8.5<=s<st-0.35 and e<=st+2.5)
         if not before: continue
         tot+=1
         rA=best(n(words[0])+n(words[1]),before)
-        w1=n(words[0]); prev=[n(x) for x in us[k-1]['expected'].split()[-3:]]
+        w1=n(words[0]); prev=[n(x) for x in us[k-1]['expected'].split()]
         in_prev=any(difflib.SequenceMatcher(None,w1,p,autojunk=False).ratio()>=0.85 for p in prev)
         rB=best(w1,before) if (len(w1)>=4 and not in_prev) else 0
         if rA>=0.80 or rB>=0.85:

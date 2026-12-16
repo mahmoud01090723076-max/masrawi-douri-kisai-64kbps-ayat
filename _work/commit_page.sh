@@ -22,5 +22,16 @@ git pull --rebase -q
 for k in $(python3 -c "import json;print(' '.join(u['key'] for u in json.load(open('/tmp/dk_work/plan_p$N.json'))['units']))"); do cp /tmp/dk_out/$k.mp3 .; done
 git add $(python3 -c "import json;print(' '.join(u['key']+'.mp3' for u in json.load(open('/tmp/dk_work/plan_p$N.json'))['units']))")
 git commit -q -m "$MSG"
-git push origin main 2>&1 | tail -2
+if ! git push origin main 2>&1 | tail -2; then
+  git pull --rebase -q && git push origin main 2>&1 | tail -2
+fi
 git log --oneline -1
+# remote integrity: the blob on origin/main must be byte-identical to the encoded file
+git fetch -q origin
+bad=0
+for k in $(python3 -c "import json;print(' '.join(u['key'] for u in json.load(open('/tmp/dk_work/plan_p$N.json'))['units']))"); do
+  rb=$(git rev-parse origin/main:$k.mp3 2>/dev/null)
+  lb=$(git hash-object /tmp/dk_out/$k.mp3)
+  if [ "$rb" != "$lb" ]; then echo "REMOTE-MISMATCH $k"; bad=$((bad+1)); fi
+done
+echo "remote blob check: $bad mismatches"

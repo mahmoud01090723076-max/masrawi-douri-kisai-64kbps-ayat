@@ -342,3 +342,9 @@ ubound2 ضرب DEFECT على 005030 (148.65) و005031 (160.05) — كاذبين 
 
 ## فحص ص124-147 (19:09): صفر عيوب
 الـ56 ملف (006091-006146) على الريموت **مطابقة بايت ببايت** للملفات اللي فرّغتها (md5 من `git cat-file`). مفاتيح ص124-147 = 006000-006146 متصلة بلا فجوة. مفيش وحدة < 1 ث.
+
+## روتين خط 305-380 (محدّث 2026-12-16 19:20) + تقدّم لص319
+**الترتيب:** `run_a.sh N` = [gapguard] -> build_plan -> snap5 -> enc. ثم `gates.sh N` = keycheck + coverage + pagegate + ubound2 + silcheck + envcheck + align + plancheck + tailcheck. ثم `verifyall.sh N FROM TO` (تفريغ معزول لكل وحدة، دفعات 5-6 عشان سقف 120 ث). ثم `commit_page.sh N` (pull --rebase + push + فحص blobs الريموت).
+**بوابات جديدة:** gapguard (فجوة > 8 ث = GAP_WARNING ويوقف البناء)، plancheck (وحدة < 1 ث أو > 3× = خطأ تخطيط)، keycheck (missing/extra على حدّ الصفحة اصطلاح مش عيب)، cntcheck (ناقص ≥3 كلمات؛ الوحدات > 30 كلمة أو > 40 ث تتفرّغ 3-4 نوافذ ~13 ث)، commit_page بيفحص blob كل ملف على origin/main.
+**تقدّم:** ص300-319 مرفوعين (آخر: 2cd8e7e). كل الصفحات: coverage 100%، ubound2 defect=0، envcheck/align نضيفين، plancheck صفر. فاضل 320-380.
+**ملفات ماستر كانت ناقصة واتنزّلت:** 320، 324، 329، 346، 352.

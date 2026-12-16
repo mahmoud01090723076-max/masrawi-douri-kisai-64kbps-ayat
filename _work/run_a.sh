@@ -9,6 +9,7 @@ if [ ! -f p$M.json ] && [ -f /downloads/dk/Page_$(printf %03d $M).mp3 ]; then
   python3 dump_page.py $M 0 $D p$M.json > /tmp/d$M.log 2>&1 || { tail -3 /tmp/d$M.log; exit 1; }
   grep -E '^words' /tmp/d$M.log
 fi
+python3 gapguard.py $N || exit 1
 python3 build_plan.py $N | head -1
 python3 snap5.py plan_p$N.json $N | grep -E "moved|reject|BAD"
 SU=$(python3 -c "import json;print(','.join(sorted({u['key'][:3] for u in json.load(open('plan_p$N.json'))['units']})))")

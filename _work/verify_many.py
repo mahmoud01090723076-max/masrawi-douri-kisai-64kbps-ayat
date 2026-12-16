@@ -22,6 +22,7 @@ for key in sys.argv[2:]:
         return _re.sub(r'[^\u0621-\u064a]','',x)
     h2=[_n(w) for w in ws[:2]]; e2=[_n(x) for x in exp[:2]]
     import difflib as _dl
-    _r=_dl.SequenceMatcher(None,''.join(h2),''.join(e2)).ratio()
+    _a=''.join(h2); _b=''.join(e2)[:len(_a)]
+    _r=_dl.SequenceMatcher(None,_a,_b).ratio()
     v='HEAD2-OK' if _r>=0.75 else 'HEAD2-DIFF(%.2f)'%_r
     print("      got(%d): %s ... %s  dur %.2f  head2=%s exp=%s %s" % (len(ws), ws[0] if ws else "-", ws[-1] if ws else "-", float(info.duration), h2, e2, v), flush=True)

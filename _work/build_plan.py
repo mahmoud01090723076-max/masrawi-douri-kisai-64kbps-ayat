@@ -194,6 +194,10 @@ def main():
         kind, key, expected, ay = unit_of(owner, i)
         plan['units'].append({'i': k, 'kind': kind, 'key': key, 'start': st, 'end': en,
                               'ayah': ay, 'cov': [0, 0], 'expected': expected})
+    # first unit on a page must start at 0.00 (main's bug report 2026-12-16: a split
+    # first word makes alignment snap the boundary to 0.3-0.8 s and clips it)
+    if plan['units']:
+        plan['units'][0]['start'] = 0.0
     json.dump(plan, open('plan_p%d.json' % p, 'w'), ensure_ascii=False, indent=1)
     print('plan p%d: %d units dur=%.2f' % (p, len(plan['units']), dur))
     for u in plan['units']:

@@ -32,7 +32,10 @@ for s in sys.argv[4:]:
         if excluded(u["key"]):
             continue
         n = wcount(u["expected"])
-        d = man[u["key"]]["mp3_dur"] if u["key"] in man else (u["end"] - u["start"])
+        if u["key"] not in man or not man[u["key"]].get("mp3_dur"):
+            bad.append((u["key"], n, 0.0, 0.0))   # missing file is a defect, never a fallback
+            continue
+        d = man[u["key"]]["mp3_dur"]
         r = d / (n * ref)
         if 0.65 <= r <= 3.0:
             ok += 1

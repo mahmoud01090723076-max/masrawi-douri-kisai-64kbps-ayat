@@ -15,4 +15,13 @@ for key in sys.argv[2:]:
     ws = [w.word.strip() for s in segs for w in (s.words or []) if w.word.strip()]
     exp = (u["expected"] or "بِسۡمِ ٱللَّهِ").split()
     print("%s exp(%d): %s ... %s" % (key, len(exp), exp[0], exp[-1]))
-    print("      got(%d): %s ... %s  dur %.2f" % (len(ws), ws[0] if ws else "-", ws[-1] if ws else "-", float(info.duration)), flush=True)
+    import re as _re
+    def _n(x):
+        x=_re.sub(r'[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640\u0671]','',x)
+        x=x.replace('أ','ا').replace('إ','ا').replace('آ','ا').replace('ى','ي').replace('ة','ه')
+        return _re.sub(r'[^\u0621-\u064a]','',x)
+    h2=[_n(w) for w in ws[:2]]; e2=[_n(x) for x in exp[:2]]
+    import difflib as _dl
+    _r=_dl.SequenceMatcher(None,''.join(h2),''.join(e2)).ratio()
+    v='HEAD2-OK' if _r>=0.75 else 'HEAD2-DIFF(%.2f)'%_r
+    print("      got(%d): %s ... %s  dur %.2f  head2=%s exp=%s %s" % (len(ws), ws[0] if ws else "-", ws[-1] if ws else "-", float(info.duration), h2, e2, v), flush=True)

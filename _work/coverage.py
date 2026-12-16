@@ -1,7 +1,16 @@
 """coverage.py <plan> <manifest> <ref_rate> <surah...> -> coverage ratio per surah.
 BLOCKING threshold is SHORT: ratio < 0.65 = defect (rebuild with small). Long (>1.4) is a review signal only:
 the reciter's pace varies 0.5x-2.7x, and long ratios with the right text are not defects."""
-import json, sys, statistics
+import json, sys, statistics, re
+
+def wcount(text):
+    """Words after normalisation: waqf marks and bare diacritics are not words."""
+    n = 0
+    for t in (text or '').split():
+        t = re.sub(r'[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640\u0671\u06dd\u06de]', '', t)
+        if re.search(r'[\u0621-\u064a]', t):
+            n += 1
+    return n
 
 MUQATTAAT = {2,3,7,10,11,12,13,14,15,19,20,26,27,28,29,30,31,32,36,38,40,41,42,43,44,45,46,50,68}
 
@@ -22,7 +31,7 @@ for s in sys.argv[4:]:
     for u in units:
         if excluded(u["key"]):
             continue
-        n = len(u["expected"].split())
+        n = wcount(u["expected"])
         d = man[u["key"]]["mp3_dur"] if u["key"] in man else (u["end"] - u["start"])
         r = d / (n * ref)
         if 0.65 <= r <= 3.0:

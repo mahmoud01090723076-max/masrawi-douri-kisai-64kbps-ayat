@@ -3,6 +3,14 @@ BLOCKING threshold is SHORT: ratio < 0.65 = defect (rebuild with small). Long (>
 the reciter's pace varies 0.5x-2.7x, and long ratios with the right text are not defects."""
 import json, sys, statistics
 
+MUQATTAAT = {2,3,7,10,11,12,13,14,15,19,20,26,27,28,29,30,31,32,36,38,40,41,42,43,44,45,46,50,68}
+
+def excluded(key):
+    """Basmala files and hurouf muqatta'at ayahs always trip the short gate; they are not defects."""
+    if key.endswith("000"):
+        return True
+    return key[3:] == "001" and int(key[:3]) in MUQATTAAT
+
 plan = json.load(open(sys.argv[1]))
 man = {f["key"]: f for f in json.load(open(sys.argv[2]))["files"]}
 ref = float(sys.argv[3])
@@ -12,8 +20,8 @@ for s in sys.argv[4:]:
     ok = 0
     bad = []
     for u in units:
-        if u["key"].endswith("000"):
-            continue  # basmala: 4 words in 3-4 s always trips the short gate
+        if excluded(u["key"]):
+            continue
         n = len(u["expected"].split())
         d = man[u["key"]]["mp3_dur"] if u["key"] in man else (u["end"] - u["start"])
         r = d / (n * ref)
@@ -21,7 +29,7 @@ for s in sys.argv[4:]:
             ok += 1
         else:
             bad.append((u["key"], n, round(d, 2), round(r, 2)))
-    units_checked = [u for u in units if not u["key"].endswith("000")]
+    units_checked = [u for u in units if not excluded(u["key"])]
     cov = ok / len(units_checked) if units_checked else 1.0
     tot_ok += ok
     tot += len(units_checked)

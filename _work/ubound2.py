@@ -1,6 +1,6 @@
-"""ubound2.py <page...> [--shift S] -> presence gate (proven recipe):
-window [start-4.5, start+2.5]; target = first TWO expected words concatenated; search the concatenated
-transcript of tokens that ENDED before start-0.35; similarity >= 0.8 = DEFECT."""
+"""ubound2.py <page...> [--shift=S] -> presence gate (two lines):
+A) first TWO expected words concatenated vs concatenated transcript of tokens ended before start-0.35, >=0.80
+B) first word ALONE (>=4 letters) >=0.85, skipped if it also occurs in the previous ayah's last 3 words."""
 import json,re,sys,os,difflib
 def n(s):
     s=re.sub(r'[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640\u0671]','',s)
@@ -22,14 +22,19 @@ for pg in args:
     d=json.load(open(dp)); plan=json.load(open(pl))
     ws=[(w['start'],w['end'],n(w['text'])) for w in d['words']]
     us=[u for u in plan['units'] if u.get('key') and u.get('expected')]
-    for u in us[1:]:
+    for k,u in enumerate(us):
+        if k==0: continue
         st=u['start']+shift
         words=u['expected'].split()
         if len(words)<2: continue
-        tgt=n(words[0])+n(words[1])
         before=''.join(w for s,e,w in ws if st-4.5<=s<st-0.35 and e<=st+2.5)
         if not before: continue
-        tot+=1; r=best(tgt,before)
-        if r>=0.80: rows.append(('DEFECT',pg,u['key'],round(r,2),st))
-for r in rows: print("%-6s p%-3s %s r=%.2f start=%.2f"%r)
+        tot+=1
+        rA=best(n(words[0])+n(words[1]),before)
+        w1=n(words[0]); prev=[n(x) for x in us[k-1]['expected'].split()[-3:]]
+        in_prev=any(difflib.SequenceMatcher(None,w1,p,autojunk=False).ratio()>=0.85 for p in prev)
+        rB=best(w1,before) if (len(w1)>=4 and not in_prev) else 0
+        if rA>=0.80 or rB>=0.85:
+            rows.append(('DEFECT',pg,u['key'],round(max(rA,rB),2),round(rA,2),round(rB,2),st))
+for r in rows: print("%-6s p%-3s %s r=%.2f (A=%.2f B=%.2f) start=%.2f"%r)
 print("boundaries=%d defect=%d shift=%+.1f"%(tot,len(rows),shift))

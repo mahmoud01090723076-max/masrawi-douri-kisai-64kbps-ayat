@@ -9,7 +9,7 @@ def n(s):
 def best(target,g):
     L=len(target); b=0
     for i in range(0,max(1,len(g)-L+3)):
-        b=max(b,difflib.SequenceMatcher(None,target,g[i:i+L+2]).ratio())
+        b=max(b,difflib.SequenceMatcher(None,target,g[i:i+L+2],autojunk=False).ratio())
     return b
 args=[a for a in sys.argv[1:] if not a.startswith('--')]
 shift=0.0

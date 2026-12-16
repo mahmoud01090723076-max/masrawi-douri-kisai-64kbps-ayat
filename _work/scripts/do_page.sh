@@ -19,7 +19,7 @@ if A[ai]==a and p['units'][0]['start']>0:
     p['units'][0]['start']=0.0; json.dump(p,open(f,'w'),ensure_ascii=False,indent=1)
 PY
 python3 snap6.py plan_p$N.json $N | tee /tmp/snap_$N.txt
-SU=$(python3 -c "import json;print(' '.join(sorted({u['key'][:3] for u in json.load(open('plan_p$N.json'))['units']})))")
+SU=$(python3 -c "import json;print(','.join(sorted({u['key'][:3] for u in json.load(open('plan_p$N.json'))['units']})))")
 for k in $(python3 -c "import json;print(' '.join(u['key'] for u in json.load(open('plan_p$N.json'))['units']))"); do rm -f /tmp/dk_out/$k.mp3; done
 rm -f m_p$N.json
 python3 enc.py --plan plan_p$N.json --surahs $SU --page-dir /downloads/dk --out /tmp/dk_out --manifest m_p$N.json 2>&1 | tail -1
